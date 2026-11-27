@@ -103,12 +103,14 @@ class SlurmRunner(Runner):
 
         cmd = f"cd {task_dir} && {env_str} {entrypoint}"
         result = await self._connector.shell(cmd)
+        stdout = result.stdout.decode() if isinstance(result.stdout, bytes) else result.stdout
+        stderr = result.stderr.decode() if isinstance(result.stderr, bytes) else result.stderr
         if result.returncode != 0:
-            raise ValueError(f"Failed to submit job: {result.stderr}")
+            raise ValueError(f"Failed to submit job: {stderr}")
 
-        job_id = self._parse_job_id(result.stdout)
+        job_id = self._parse_job_id(stdout)
         if not job_id:
-            raise ValueError(f"Failed to parse job id: {result.stdout}, err: {result.stderr}")
+            raise ValueError(f"Failed to parse job id: {stdout}, err: {stderr}")
 
         logger.info(f'Job submitted: {job_id}')
         self._squeue_data[job_id] = 'PENDING'
