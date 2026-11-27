@@ -1,5 +1,8 @@
 # Change Log
 
+## v0.0.10
+- fix Slurm job submission with byte shell output
+
 ## v0.0.9
 - don't polling worker pool tasks
 
