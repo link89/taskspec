@@ -1,5 +1,9 @@
 # Change Log
 
+## v0.0.10.dev1
+- expose the absolute executor task directory as full_task_dir in task lookup responses and the TaskData OpenAPI schema
+- default full_task_dir to an empty string for compatibility with existing task records
+
 ## v0.0.10.dev0
 - introduce a Run protocol for runner execution targets
 - separate Worker from Task while preserving existing metadata and HTTP APIs
