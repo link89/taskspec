@@ -149,7 +149,9 @@ class SlurmRunner(Runner):
             return TaskState.FAILED
 
 
-    def _parse_job_id(self, stdout: str):
+    def _parse_job_id(self, stdout: str | bytes):
+        if isinstance(stdout, bytes):
+            stdout = stdout.decode()
         m = re.search(r'\d+', stdout)
         return m.group(0) if m else ''
 

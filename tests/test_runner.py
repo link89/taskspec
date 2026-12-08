@@ -52,6 +52,19 @@ class TestSlurmRunner(unittest.IsolatedAsyncioTestCase):
         self.assertIn("42", runner._squeue_data)
         self.assertEqual(runner._squeue_data["42"], "PENDING")
 
+    async def test_submit_parses_bytes_stdout(self):
+        connector = DummyConnector(
+            "/remote",
+            CmdResult(returncode=0, stdout=b"Submitted batch job 42\\n", stderr=b""),
+        )
+        runner = SlurmRunner(SlurmConfig(), connector)
+        spec = SpecData(name="demo", executor="slurm", on_demand={"entrypoint": "sbatch run.sh"})
+        task = self._make_task(spec)
+
+        updated_task = await runner.submit(task)
+
+        self.assertEqual(updated_task.slurm_job.id, "42")
+
     async def test_worker_submission_and_state_file_use_worker_directory(self):
         spec = SpecData(name="demo", executor="slurm", state_file="result.state",
                         worker_pool={"min_workers": 1, "entrypoint": "sbatch worker.sh"})
