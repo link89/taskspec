@@ -1,5 +1,5 @@
 import os
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Optional, List, Union
 from enum import IntEnum
 
@@ -111,11 +111,6 @@ task_state_to_name = {state.value: state.name for state in TaskState}
 task_name_to_state = {name: state for state, name in task_state_to_name.items()}
 
 
-class TaskKind(IntEnum):
-    NORMAL = 0
-    WORKER = 1
-
-
 class TaskInput(BaseModel):
     idempotent_key: str = ''
     files: List[FileData] = []
@@ -128,3 +123,4 @@ class TaskData(BaseModel):
     created_at: int
     updated_at: int
     slurm_job: Optional[SlurmJobData] = None
+    full_task_dir: str = Field(default="", description="Absolute task directory on the executor.")

@@ -55,6 +55,9 @@ class Connector:
     async def exists(self, path: str) -> bool:
         raise NotImplementedError
 
+    async def get_file_size(self, path: str) -> int:
+        raise NotImplementedError
+
     async def get_fstream(self, path: str, buffer_size: int=4096, offset: int = 0) -> AsyncGenerator[bytes, Any]:
         raise NotImplementedError
 
@@ -93,6 +96,9 @@ class LocalConnector(Connector):
 
     async def exists(self, path: str) -> bool:
         return os.path.exists(path)
+
+    async def get_file_size(self, path: str) -> int:
+        return os.path.getsize(path)
 
     async def get_fstream(self, path: str, buffer_size: int = 4096, offset: int = 0):
         if not os.path.exists(path):
@@ -186,6 +192,15 @@ class SshConnector(Connector):
                         yield buffer
 
         return stream()
+
+    async def get_file_size(self, path: str) -> int:
+        conn = await self._get_conn()
+        async with conn.start_sftp_client() as sftp:
+            try:
+                attrs = await sftp.stat(path)
+            except asyncssh.SFTPNoSuchFile as exc:
+                raise FileNotFoundError(f"File not found: {path}") from exc
+            return attrs.size
 
     async def _get_conn(self):
         if self._conn is not None:
