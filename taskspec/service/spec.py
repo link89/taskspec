@@ -406,13 +406,21 @@ class SpecService:
         file_path: str,
         offset: int = 0,
     ) -> AsyncGenerator[bytes, Any]:
+        remote_file_path = self._get_task_file_path(task_id, file_path)
+        return await self._executor.connector.get_fstream(remote_file_path, offset=offset)
+
+    async def get_task_file_size(self, task_id: str, file_path: str) -> int:
+        remote_file_path = self._get_task_file_path(task_id, file_path)
+        return await self._executor.connector.get_file_size(remote_file_path)
+
+    def _get_task_file_path(self, task_id: str, file_path: str) -> str:
         task = self.get_task(task_id)
         file_path = os.path.normpath(file_path)
         remote_task_dir = os.path.join(self._executor.connector.get_base_dir(), task.get_prefix())
         remote_file_path = os.path.normpath(os.path.join(remote_task_dir, file_path))
         if not remote_file_path.startswith(os.path.normpath(remote_task_dir)):
             raise ValueError(f"Illegal file path: {file_path}")
-        return await self._executor.connector.get_fstream(remote_file_path, offset=offset)
+        return remote_file_path
 
     def _load_active_tasks(self) -> None:
         self._scan_active_items(Task.subdir, self._active_tasks, self.get_task)

@@ -51,9 +51,16 @@ class Controller:
                         raise ValueError
                 except ValueError as exc:
                     raise HTTPException(status_code=416) from exc
+                size = await spec_service.get_task_file_size(task_id, file_path)
+                if start >= size:
+                    raise HTTPException(
+                        status_code=416, headers={"Content-Range": f"bytes */{size}"},
+                    )
+                end = min(end, size - 1) if end is not None else size - 1
             fstream = await spec_service.get_task_file(task_id, file_path, offset=start)
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+        headers = {"Accept-Ranges": "bytes"}
         async def bounded_stream():
             remaining = end - start + 1 if end is not None else None
             async for chunk in fstream:
@@ -65,12 +72,10 @@ class Controller:
                         remaining -= len(chunk)
                 if remaining == 0:
                     break
-        headers = {"Accept-Ranges": "bytes"}
         if end is not None:
             headers["Content-Length"] = str(end - start + 1)
         if partial:
-            range_end = end if end is not None else "*"
-            headers["Content-Range"] = f"bytes {start}-{range_end}/*"
+            headers["Content-Range"] = f"bytes {start}-{end}/{size}"
         return StreamingResponse(bounded_stream(), status_code=206 if partial else 200, headers=headers)
 
     async def get_from_queue(self, spec_name: str, wait: int = 30):
