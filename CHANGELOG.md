@@ -1,11 +1,12 @@
 # Change Log
 
-## v0.0.10
-- fix Slurm job submission with byte shell output
+## v0.0.11
 - expose the absolute executor task directory as full_task_dir in task lookup responses and the TaskData OpenAPI schema
 - introduce a Run protocol for runner execution targets and separate Worker from Task while preserving existing metadata and HTTP APIs
 - make task file byte ranges interoperable
-- workaround PyPI duplicate issue
+
+## v0.0.10
+- fix Slurm job submission with byte shell output
 
 ## v0.0.9
 - don't polling worker pool tasks
